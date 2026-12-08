@@ -203,12 +203,13 @@ function moveTick(o,dt){if(o.pause>0){o.pause-=dt;o.v=0}else{o.v=o.dir*o.speed;o
   o.x=o.x1+o.ux*o.s;o.y=o.y1+o.uy*o.s;o.step+=dt}
 
 function loadLevel(i){
-  LI=i;LV=i<0?FREE:LEVELS[i];const r=rng(LV.seed);
-  const ti=SPOTS.findIndex(s=>s.row===LV.tg[0]&&s.i===LV.tg[1]),s0=SPOTS[ti],s1=SPOTS[ti+1];
+  LI=i;LV=i<0?FREE:LEVELS[i];const fixed=LV.tow||LV.intruder||LV.freeDrive,r=rng(fixed?LV.seed:(Math.random()*1e9|0));
+  let tg=LV.tg;if(!fixed){const rows={L:20,R:20,T:10,B:10},keys=Object.keys(rows),rw=keys[Math.floor(Math.random()*keys.length)];tg=[rw,Math.floor(Math.random()*(rows[rw]-1))]}
+  const ti=SPOTS.findIndex(s=>s.row===tg[0]&&s.i===tg[1]),s0=SPOTS[ti],s1=SPOTS[ti+1];
   const T={x:m(Math.min(s0.x,s1.x)),y:m(Math.min(s0.y,s1.y)),w:0,h:0,ax:s0.ax,spots:[s0,s1].map(s=>({x:m(s.x),y:m(s.y),w:m(s.w),h:m(s.h)}))};
   T.w=m(Math.max(s0.x+s0.w,s1.x+s1.w))-T.x;T.h=m(Math.max(s0.y+s0.h,s1.y+s1.h))-T.y;
   G={time:0,lives:3,holdMax:.8,hitCd:0,shake:0,hold:0,tcCd:0,parts:[],pops:[],statics:[],parked:[],snow:[],traffic:[],busT:2,T,
-     drunk:{t:0,next:5,hic:0,lag:0},prevW:null,oil:(LV.oil||[]).map(o=>({x:m(AX(o[0])),y:m(o[1]),r:m(o[2])}))};
+     tg,drunk:{t:0,next:5,hic:0,lag:0},prevW:null,oil:(LV.oil||[]).map(o=>({x:m(AX(o[0])),y:m(o[1]),r:m(o[2])}))};
   for(const w of WALLS)G.statics.push(rect2obb(...w));
   for(const l of LAMPS)G.statics.push(rect2obb(l[0]-.2,l[1]-.2,.4,.4));
   for(const t of TREEW)G.statics.push(rect2obb(...t));
@@ -622,7 +623,7 @@ function render(t){
   g.setLineDash([7,5]);g.lineDashOffset=-t*20;g.strokeStyle=`rgba(230,170,0,${.7+.3*pul})`;g.lineWidth=2.5;g.strokeRect(T.x+1,T.y+1,T.w-2,T.h-2);g.setLineDash([]);
   if(T.ax==='exit')wtext(g,'IZHOD →',T.x+T.w/2,T.y-10,13,0,'#ffd23f');
   else{g.globalAlpha=.2;drawCar(g,T.x+T.w/2,T.y+T.h/2,T.ax==='x'?Math.PI/2:0,61.5,25.5,'#ffd23f');g.globalAlpha=1;
-  wtext(g,'TVOJ PLAC',T.ax==='x'?(T.x+T.w/2):(T.x+T.w/2),T.ax==='x'?T.y-8:(LV.tg[0]==='T'?T.y+T.h+10:T.y-8),11,0,'#b07d00')}
+  wtext(g,'TVOJ PLAC',T.ax==='x'?(T.x+T.w/2):(T.x+T.w/2),T.ax==='x'?T.y-8:(G.tg[0]==='T'?T.y+T.h+10:T.y-8),11,0,'#b07d00')}
   if(LV.night){
     dk.globalCompositeOperation='source-over';dk.setTransform(1,0,0,1,0,0);dk.clearRect(0,0,VW,VH);dk.fillStyle='rgba(4,6,18,.86)';dk.fillRect(0,0,VW,VH);
     dk.setTransform(1,0,0,1,-camX,-camY);dk.globalCompositeOperation='destination-out';
