@@ -370,7 +370,53 @@ function drawCar(g,x,y,a,len,wid,col,o={}){
   if(o.bmw){g.fillStyle='#0b0b0b';g.fillRect(L/2-1.5,-4,1.5,3.2);g.fillRect(L/2-1.5,.8,1.5,3.2);g.fillStyle='#fff';g.beginPath();g.arc(L*.33,0,1.4,0,7);g.fill()}
   g.restore();
 }
-function drawWreck(g,x,y,a){drawCar(g,x,y,a,m(4.1),m(1.7),'#16171b',{});g.save();g.translate(x,y);g.rotate(a);
+function ibizaPath(g,ox,oy){const L=48,W=21,x0=-L/2+ox,x1=L/2+ox,y0=-W/2+oy,y1=W/2+oy;g.beginPath();
+  g.moveTo(x0+3.5,y0+.3);g.lineTo(x1-10,y0);g.quadraticCurveTo(x1-1.2,y0+.8,x1,y0+7);g.lineTo(x1,y1-7);g.quadraticCurveTo(x1-1.2,y1-.8,x1-10,y1);
+  g.lineTo(x0+3.5,y1-.3);g.quadraticCurveTo(x0,y1-.5,x0,y1-4.5);g.lineTo(x0,y0+4.5);g.quadraticCurveTo(x0,y0+.5,x0+3.5,y0+.3);g.closePath()}
+function drawIbiza(g,x,y,a,len,wid,o={}){
+  const L=48,W=21;g.save();g.translate(x,y);g.rotate(a);g.scale(len/L,wid/W);
+  g.fillStyle='rgba(0,0,0,.32)';ibizaPath(g,2,3);g.fill();
+  // kolesa
+  g.fillStyle='#070707';for(const[wx,st]of[[L*.31,o.steer||0],[-L*.29,0]])for(const sy of[-1,1]){g.save();g.translate(wx,sy*(W/2-.4));g.rotate(st);g.fillRect(-4,-1.9,8,3.8);g.fillStyle='#9aa1a8';g.fillRect(-2,-.6*sy-.4,4,.8);g.restore()}
+  // karoserija
+  let gr=g.createLinearGradient(0,-W/2,0,W/2);gr.addColorStop(0,'#3a3e45');gr.addColorStop(.22,'#15171b');gr.addColorStop(.5,'#0b0c0f');gr.addColorStop(.78,'#15171b');gr.addColorStop(1,'#33373e');
+  g.fillStyle=gr;ibizaPath(g,0,0);g.fill();g.strokeStyle=o.player?'rgba(255,255,255,.3)':'rgba(255,255,255,.12)';g.lineWidth=.7;g.stroke();
+  // pokrov motorja: robovi in odsev
+  g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=.6;g.beginPath();g.moveTo(15,-6.5);g.quadraticCurveTo(20,-6,23.2,-4.5);g.moveTo(15,6.5);g.quadraticCurveTo(20,6,23.2,4.5);g.stroke();
+  gr=g.createLinearGradient(10,-8,22,2);gr.addColorStop(0,'rgba(255,255,255,.0)');gr.addColorStop(.5,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(10,-7,12,9);
+  // vetrobransko steklo
+  gr=g.createLinearGradient(8,0,15,0);gr.addColorStop(0,'#0e1620');gr.addColorStop(1,'#2a3a4c');g.fillStyle=gr;
+  g.beginPath();g.moveTo(8,-7.6);g.quadraticCurveTo(12,-8.6,15.2,-7.8);g.quadraticCurveTo(16.4,0,15.2,7.8);g.quadraticCurveTo(12,8.6,8,7.6);g.quadraticCurveTo(7.2,0,8,-7.6);g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(10,-6.5);g.lineTo(13.5,-6.8);g.lineTo(11,-1);g.lineTo(9.3,-1.5);g.closePath();g.fill();
+  // streha
+  gr=g.createLinearGradient(0,-7,0,7);gr.addColorStop(0,'#24272c');gr.addColorStop(.5,'#0d0e11');gr.addColorStop(1,'#202328');g.fillStyle=gr;rr(g,-13,-7.4,21.5,14.8,3);g.fill();
+  g.fillStyle='rgba(255,255,255,.07)';rr(g,-11,-6.2,17,3.2,1.5);g.fill();
+  // stranska stekla (5 vrat)
+  g.fillStyle='#1c2836';for(const sy of[-1,1]){const yy=sy>0?6.9:-8.4;g.fillRect(-12.5,yy,6.3,1.5);g.fillRect(-5.2,yy,6.6,1.5);g.fillRect(2.4,yy,5.6,1.5)}
+  // zadnje steklo (strm hatchback) in spojler
+  gr=g.createLinearGradient(-13,0,-18.5,0);gr.addColorStop(0,'#1d2a39');gr.addColorStop(1,'#0c121a');g.fillStyle=gr;
+  g.beginPath();g.moveTo(-13,-7.2);g.lineTo(-18,-6.6);g.quadraticCurveTo(-18.8,0,-18,6.6);g.lineTo(-13,7.2);g.closePath();g.fill();
+  g.fillStyle='#050506';rr(g,-19.8,-6.8,2,13.6,.8);g.fill();g.fillStyle=o.brake?'#ff2a2a':'#5a1010';g.fillRect(-19.6,-2,1,4);
+  // antena
+  g.strokeStyle='#050506';g.lineWidth=.6;g.beginPath();g.moveTo(-11.5,0);g.lineTo(-17,0);g.stroke();
+  // vrata (reže)
+  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.4;for(const xx of[-6.4,1.8,8.6])for(const sy of[-1,1]){g.beginPath();g.moveTo(xx,sy*W/2);g.lineTo(xx,sy*(W/2-1.4));g.stroke()}
+  // ogledala
+  g.fillStyle='#0b0b0d';for(const sy of[-1,1]){rr(g,8.6,sy>0?W/2-.2:-W/2-2.2,3,2.4,.8);g.fill()}
+  // žarometi (veliki, prozorni)
+  for(const sy of[-1,1]){g.save();g.scale(1,sy);g.fillStyle='#dfe6ee';g.beginPath();g.moveTo(L/2-7.5,-W/2+.8);g.quadraticCurveTo(L/2-1.8,-W/2+1.2,L/2-.4,-W/2+5.6);g.lineTo(L/2-2.6,-W/2+5.2);g.quadraticCurveTo(L/2-5.5,-W/2+3,L/2-7.5,-W/2+.8);g.fill();
+    g.fillStyle='#ffd36b';g.beginPath();g.arc(L/2-3.2,-W/2+3.6,.8,0,7);g.fill();g.restore()}
+  // maska in logotip SEAT
+  g.fillStyle='#050506';rr(g,L/2-1.4,-4.6,1.4,9.2,.6);g.fill();g.fillStyle='#c9ced4';g.beginPath();g.moveTo(L/2-.9,-1.4);g.lineTo(L/2-.2,-1.4);g.lineTo(L/2-.9,1.4);g.lineTo(L/2-.2,1.4);g.lineWidth=.45;g.strokeStyle='#c9ced4';g.stroke();
+  // zadnje luči (rdeče-bele)
+  for(const sy of[-1,1]){g.save();g.scale(1,sy);g.fillStyle=o.brake?'#ff2b2b':'#a3161b';g.beginPath();g.moveTo(-L/2+.2,-W/2+4.6);g.quadraticCurveTo(-L/2+.4,-W/2+.8,-L/2+4.5,-W/2+.6);g.lineTo(-L/2+3.8,-W/2+2.4);g.quadraticCurveTo(-L/2+1.6,-W/2+2.8,-L/2+1.4,-W/2+4.8);g.closePath();g.fill();
+    g.fillStyle=o.rev?'#ffffff':'rgba(235,235,240,.75)';g.fillRect(-L/2+.3,-W/2+3,1,1.4);g.restore()}
+  if(o.brake){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,40,40,.35)';for(const sy of[-1,1]){g.beginPath();g.arc(-L/2,sy*(W/2-3),3.5,0,7);g.fill()}g.restore()}
+  g.fillStyle='#c9ced4';g.fillRect(-L/2+.6,-1,.5,2);
+  // tablica
+  if(o.player){g.fillStyle='#f4f4f4';g.fillRect(-L/2-.6,-3.2,1,6.4);g.fillStyle='#2a5bd7';g.fillRect(-L/2-.6,-3.2,1,1)}
+  g.restore()}
+function drawWreck(g,x,y,a){drawIbiza(g,x,y,a,m(4.1),m(1.7),{});g.save();g.translate(x,y);g.rotate(a);
   g.fillStyle='rgba(60,60,62,.9)';g.beginPath();g.moveTo(30,-12);g.lineTo(22,-6);g.lineTo(26,2);g.lineTo(20,9);g.lineTo(30,13);g.closePath();g.fill();
   g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=.8;g.beginPath();g.moveTo(12,-6);g.lineTo(17,0);g.lineTo(13,5);g.moveTo(17,0);g.lineTo(19,-7);g.stroke();
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(-6,4,5,0,7);g.fill();g.restore()}
@@ -481,7 +527,7 @@ function render(t){
     if(!I.out)wtext(g,'TUJEC',I.x,I.y-26,11,0,'#ff6b4a')}
   if(G.bmw){const B=G.bmw;drawCar(g,B.x,B.y,B.a,m(4.5),m(1.76),'#1f3b73',{bmw:1});wtext(g,'E46',B.x,B.y-28,11,0,'#fff')}
   if(G.hitCd>0&&state==='play')g.globalAlpha=.4+.5*Math.abs(Math.sin(t*16));
-  if(LV.tow)drawTruck(g,car.x,car.y,car.a,car.loaded,t);else drawCar(g,car.x,car.y,car.a,m(4.1),m(1.7),'#16171b',{player:1,wheels:1,steer:car.steer,brake:car.brake,rev:car.rev});g.globalAlpha=1;
+  if(LV.tow)drawTruck(g,car.x,car.y,car.a,car.loaded,t);else drawIbiza(g,car.x,car.y,car.a,m(4.1),m(1.7),{player:1,steer:car.steer,brake:car.brake,rev:car.rev});g.globalAlpha=1;
   for(const p of G.parts){const k=p.life/p.max;if(p.spark){g.strokeStyle=`rgba(255,${150+Math.random()*100|0},40,${k})`;g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);g.stroke()}
     else{g.fillStyle=`rgba(210,210,215,${.4*k})`;g.beginPath();g.arc(p.x,p.y,p.r+(1-k)*12,0,7);g.fill()}}
   g.drawImage(top,0,0,WW,WH);
