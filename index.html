@@ -94,8 +94,8 @@ body.touch #hold{top:calc(max(10px,env(safe-area-inset-top)) + 76px)}
 <div id="hud" class="hidden">
   <div><div id="hLevel"></div><div class="small">Tablica: <b>KP GD-127</b> · Okna: <b id="hWin">zaprta</b></div></div>
   <div class="hr">
-    <div><span class="lbl">ČAS</span> <b id="hTime">0.0</b> s</div>
-    <div><span class="lbl">ŽIVLJENJA</span> <b id="hLives" class="hearts">♥♥♥</b></div>
+    <div><span class="lbl" id="lTime">ČAS</span> <b id="hTime">0.0</b></div>
+    <div id="livesBox"><span class="lbl">ŽIVLJENJA</span> <b id="hLives" class="hearts">♥♥♥</b></div>
     <div><span class="lbl">HITROST</span> <b id="hSpd">0</b> km/h</div>
   </div>
   <div id="goal"></div>
@@ -105,7 +105,7 @@ body.touch #hold{top:calc(max(10px,env(safe-area-inset-top)) + 76px)}
   <div class="tcard"><img id="tImg" alt="Črna Seat Ibiza s tablico KP GD-127 pred napisom ŠD3">
     <div class="tinfo"><h1>ŠD3<br>PARKING<br>SIMULATOR <span class="v">2.0</span></h1>
       <p class="sub">Parkirišče ob Cesti v Mestni log. Parkiraj počez čez dva placa. Pravilno parkiranje ne šteje.</p>
-      <p class="small">Naš bolid: Seat Ibiza, KP GD-127 · 3 življenja · 8 nivojev + bonus · odpri okna in daj muziko na glas</p>
+      <p class="small">Naš bolid: Seat Ibiza, KP GD-127 · 3 življenja · 14 nivojev · prosta vožnja · garaža · odpri okna in daj muziko na glas</p>
       <div class="row"><button class="pri big2" id="tPlay">IGRAJ</button><button id="tBoard">Kralj parkirišča</button></div></div></div></div>
 <div id="ov" class="overlay hidden"><div class="panel" id="panel"></div></div>
 <div id="touch" class="hidden">
@@ -150,8 +150,22 @@ const LEVELS=[
  {name:'Redar na obhodu',desc:'Redar hodi pred vrsto placov z blokom v roki, sosed pa kroži za mestom. Ne zadeni ne enega ne drugega.',tg:['T',2],fill:.8,seed:66,t:[16,28],npc:{p:[[18,8],[18,53]],speed:4.2},warden:{p:[[23,64.6],[51,64.6]],speed:1.3}},
  {name:'Sobota ob treh zjutraj',desc:'Poln parking, olje, redar, sosed in tema. Vse naenkrat. Kralj parkirišča je lahko samo eden.',tg:['L',12],fill:.92,seed:77,t:[22,38],night:true,tight:true,oil:[[18,47,2],[18,61,2],[40,66,2]],npc:{p:[[18,6],[18,53]],speed:3.6},warden:{p:[[15.9,22],[15.9,54]],speed:1.2}},
  {name:'Miklavčič AV',desc:'Ibiza je razbita. Pride Miklavčič z avtovleko in jo mora spraviti s parkirišča. Sredi parkirišča se v krogih vrti BMW E46, zato ga obvozi. Pazi, Ibiza lahko pade z vleke.',tg:['R',0],fill:.6,seed:88,t:[40,70],tow:true,bmw:{x:23.2,y:66,r:1.6,w:2.3}},
- {name:'Bonus: Moj plac!',desc:'Prideš domov, na tvojem placu pa stoji tujec. Zbij ga s svojega placa: zaleti se vanj in ga porini ven. Trki s tujcem ne stanejo življenja. Ko je plac prost, parkiraj počez, kot se spodobi.',tg:['T',0],free:[['T',2],['T',3]],fill:.85,seed:99,t:[25,45],intruder:true}
+ {name:'Bonus: Moj plac!',desc:'Prideš domov, na tvojem placu pa stoji tujec. Zbij ga s svojega placa: zaleti se vanj in ga porini ven. Trki s tujcem ne stanejo življenja. Ko je plac prost, parkiraj počez, kot se spodobi.',tg:['T',0],free:[['T',2],['T',3]],fill:.85,seed:99,t:[25,45],intruder:true},
+ {name:'Izpitni rok ob 7.45',desc:'Zaspal si. Izpit se začne čez minuto. Parkiraj v 60 sekundah ali pa izpit pade.',goal:'Parkiraj v 60 s, sicer pade izpit!',tg:['L',16],fill:.8,seed:101,t:[25,45],limit:60},
+ {name:'Odbojka na mivki',desc:'Na igrišču se igrajo odbojko in žoge letijo na parkirišče. Ujemi 3 žoge (zapelji tja, kamor pada senca), nato parkiraj.',goal:'Ujemi 3 žoge, nato parkiraj počez.',tg:['R',5],fill:.6,seed:102,t:[35,55],balls:3},
+ {name:'Selitev v dom',desc:'Ibiza je natovorjena do stropa: težka je in počasna. Na ostrih ovinkih in v driftu ti s strehe padajo škatle. Če padejo vse, selitve ni.',goal:'Pripelji škatle do placa in parkiraj. Na ovinkih počasi!',tg:['T',7],fill:.7,seed:103,t:[25,45],boxes:6},
+ {name:'Študentska zabava',desc:'Na ŠD4 je žur. Pijani študentje se opotekajo čez parkirišče, obvozi jih. Domen stoji na sredini in vse snema za story.',goal:'Obvozi študente in Domna, nato parkiraj.',tg:['B',5],fill:.75,seed:104,t:[22,40],night:true,party:true},
+ {name:'Megla v novembru',desc:'Megla, da ne vidiš do konca pokrova. Plac najdeš po zvoku: tvoj plac trobi s hupo. Vklopi zvok (slušalke pomagajo, zvok prihaja z leve ali desne).',goal:'Poišči plac po zvoku hupe in parkiraj.',tg:['L',8],fill:.7,seed:105,t:[25,45],fog:true}
 ];
+const FREE={name:'Prosta vožnja',desc:'Brez cilja in brez življenj. Drifti po parkirišču in zbiraj točke. Daljši in hitrejši drift prinese več točk, trk med driftom pa zbriše combo.',freeDrive:true,tg:['R',0],fill:.35,seed:7,t:[0,0]};
+const CARS=[
+ {id:'ibiza',name:'Seat Ibiza',sub:'KP GD-127 · tvoja',need:0,len:4.1,wid:1.7,acc:300,max:300,wb:37.5,gm:1,kind:'ibiza'},
+ {id:'domen',name:'Domenov avto',sub:'hiter in okreten',need:5,len:4.0,wid:1.75,acc:335,max:315,wb:36,gm:1.1,kind:'car',col:'#c0392b'},
+ {id:'bmw',name:'BMW E46',sub:'zadnji pogon, rad drifta',need:12,len:4.5,wid:1.76,acc:355,max:340,wb:40,gm:.6,kind:'bmw',col:'#1f3b73'},
+ {id:'vleka',name:'Miklavčič AV',sub:'samo za prosto vožnjo',need:20,len:7.2,wid:2.3,acc:210,max:230,wb:62,gm:.9,kind:'truck',freeOnly:true}];
+let carSel=null;
+const totalStars=()=>Object.values(bests).reduce((a,b)=>a+(b&&b.stars||0),0);
+const carDef=()=>{if(carSel===null)carSel=LS.get('car','ibiza');const c=CARS.find(c=>c.id===carSel)||CARS[0];return totalStars()>=c.need?c:CARS[0]};
 const COLORS=['#c9ccd1','#2b2f36','#8b1e2b','#1f4e8c','#ececec','#5b6b3a','#d4a017','#7a7f87','#3d6e70','#b0461f','#e6e1d3','#4a2f5c'];
 
 // ---------- shranjevanje ----------
@@ -186,7 +200,7 @@ function moveTick(o,dt){if(o.pause>0){o.pause-=dt;o.v=0}else{o.v=o.dir*o.speed;o
   o.x=o.x1+o.ux*o.s;o.y=o.y1+o.uy*o.s;o.step+=dt}
 
 function loadLevel(i){
-  LI=i;LV=LEVELS[i];const r=rng(LV.seed);
+  LI=i;LV=i<0?FREE:LEVELS[i];const r=rng(LV.seed);
   const ti=SPOTS.findIndex(s=>s.row===LV.tg[0]&&s.i===LV.tg[1]),s0=SPOTS[ti],s1=SPOTS[ti+1];
   const T={x:m(Math.min(s0.x,s1.x)),y:m(Math.min(s0.y,s1.y)),w:0,h:0,ax:s0.ax,spots:[s0,s1].map(s=>({x:m(s.x),y:m(s.y),w:m(s.w),h:m(s.h)}))};
   T.w=m(Math.max(s0.x+s0.w,s1.x+s1.w))-T.x;T.h=m(Math.max(s0.y+s0.h,s1.y+s1.h))-T.y;
@@ -204,10 +218,20 @@ function loadLevel(i){
     const o={x:m(s.x+s.w/2+(r()-.5)*.3),y:m(s.y+s.h/2+(r()-.5)*.3),a,hw:m(L/2),hh:m((1.75+r()*.1)/2),col:COLORS[Math.floor(r()*COLORS.length)]};
     G.parked.push(o);G.statics.push(o);
   }
-  car={x:m(18),y:m(72),a:-Math.PI/2,vx:0,vy:0,steer:0,vf:0,vr:0,slip:0,brake:0,rev:0,hw:m(2.05),hh:m(.85),wb:37.5,acc:300,max:300};
-  if(LV.tow){Object.assign(car,{x:m(18),y:m(9),a:Math.PI/2,hw:m(3.6),hh:m(1.15),wb:62,acc:210,max:230,loaded:true});
+  {let V=carDef();if(V.freeOnly&&!LV.freeDrive)V=CARS[0];
+  car={x:m(18),y:m(72),a:-Math.PI/2,vx:0,vy:0,steer:0,vf:0,vr:0,slip:0,brake:0,rev:0,hw:m(V.len/2),hh:m(V.wid/2),wb:V.wb,acc:V.acc,max:V.max,gm:V.gm,kind:V.kind,col:V.col,name:V.name};
+  if(V.kind==='truck')car.y=m(70)}
+  if(LV.tow){Object.assign(car,{x:m(18),y:m(9),a:Math.PI/2,hw:m(3.6),hh:m(1.15),wb:62,acc:210,max:230,gm:1,kind:'truck',loaded:true});
     G.T={x:m(55),y:m(76.2),w:m(9),h:m(5.6),ax:'exit',spots:[]};G.holdMax=1.2;G.fell=false;G.wreck=null}
   G.drunkF=1;if(LV.drunk){const n=nCigle();G.drunkF=Math.max(0,1-.15*n);car.acc*=1+.05*n;car.max*=1+.05*n}
+  if(LV.boxes){car.acc*=.6;car.max*=.75;car.gm*=.8;G.boxes=LV.boxes;G.boxCd=0;G.fallen=[]}
+  if(LV.balls){G.ball=null;G.ballT=1.5;G.caught=0}
+  if(LV.party){G.studs=[];const RG=[[15.6,8,20.4,54],[22,63.6,52,68.4],[15.6,40,20.4,60]];
+    for(let k=0;k<7;k++){const g=RG[k%3],st={rg:g,x:m(g[0]+r()*(g[2]-g[0])),y:m(g[1]+r()*(g[3]-g[1])),tx:0,ty:0,sp:m(.7+r()*.6),ph:r()*6,col:['#e74c3c','#3498db','#f1c40f','#9b59b6','#1abc9c','#e67e22','#ecf0f1','#2ecc71','#ff6fb5'][k],down:0};
+      st.tx=st.x;st.ty=st.y;G.studs.push(st)}
+    G.domen={x:m(18),y:m(31),flash:0}}
+  if(LV.fog){G.beepT=1}
+  if(LV.freeDrive){G.pts=0;G.drift=0;G.dTime=0;G.dT=0;G.bestDrift=LS.get('drift',0)}
   if(LV.intruder){const T=G.T;G.intr={x:T.x+T.w/2,y:T.y+T.h/2+m(.3),a:.08,hw:m(2.15),hh:m(.9),vx:0,vy:0,av:0,alarm:0,beep:0,out:false};G.hitCd2=0}
   if(LV.bmw){const b=LV.bmw;G.bmw={cx:m(b.x),cy:m(b.y),r:m(b.r),th:0,w:b.w,x:0,y:0,a:0,vx:0,vy:0,prev:null}}
   if(LV.npc){G.npc=mover(LV.npc);moveTick(G.npc,0)}
@@ -244,7 +268,7 @@ function stepCar(dt){
   let vf=car.vx*c+car.vy*s,vr=-car.vx*s+car.vy*c;
   let oil=false;for(const p of G.oil)if((car.x-p.x)**2+(car.y-p.y)**2<p.r*p.r){oil=true;break}
   const grass=!onAsph(car.x/M,car.y/M);
-  let grip=LV.grip||11,trac=LV.trac||1;
+  let grip=(LV.grip||11)*(car.gm||1),trac=LV.trac||1;
   if(grass)grip=Math.min(grip,6);
   if(oil){grip=Math.min(grip,.9);trac=Math.min(trac,.3)}
   if(hb)grip=Math.min(grip,1.4);
@@ -263,6 +287,11 @@ function stepCar(dt){
   car.vf=vf;car.vr=vr;car.brake=(brk&&vf>5)||hb;car.rev=vf<-2;
   const slip=Math.abs(vr),skidding=slip>48||(hb&&Math.abs(vf)>44)||(brk&&vf>140)||(oil&&Math.abs(vf)>75);
   car.slip=skidding?Math.min(1,(slip+Math.abs(vf)*.3)/200):0;
+  if(LV.boxes&&state==='play'&&G.boxes>0){G.boxCd-=dt;const lat=Math.abs(vf*vf/car.wb*Math.tan(car.steer));
+    if(G.boxCd<=0&&(lat>270||slip>55)){G.boxCd=.9;G.boxes--;const sd=Math.sign(car.steer||vr)||1,c3=Math.cos(car.a),s3=Math.sin(car.a);
+      G.fallen.push({x:car.x+s3*sd*20,y:car.y-c3*sd*20,a:car.a+Math.random(),vx:car.vx*.6+s3*sd*60,vy:car.vy*.6-c3*sd*60,av:(Math.random()-.5)*6,s:9+Math.random()*4});
+      pop('Škatla je padla! ('+G.boxes+' ostane)',car.x,car.y-36,'#ffb070');tone(180,.15,'triangle',.2);
+      if(G.boxes<=0)fail('Vse škatle so na tleh. Selitev odpade, cimri se ti smejijo.')}}
   const c2=Math.cos(car.a),s2=Math.sin(car.a),rx=car.x-c2*car.hw*.62,ry=car.y-s2*car.hw*.62;
   const w=[[rx-s2*10,ry+c2*10],[rx+s2*10,ry-c2*10]];
   if(skidding&&G.prevW){sk.setTransform(SC,0,0,SC,0,0);sk.strokeStyle=grass?'rgba(60,45,25,.4)':LV.snow?'rgba(90,100,110,.35)':'rgba(25,25,28,.3)';sk.lineWidth=3.5;sk.lineCap='round';
@@ -276,6 +305,7 @@ function resolve(h,ovx=0,ovy=0){
   if(vn<0){car.vx-=1.35*vn*h.nx;car.vy-=1.35*vn*h.ny;car.vx*=.92;car.vy*=.92;if(-vn>56&&G.hitCd<=0)crash(-vn)}
 }
 function crash(imp){
+  if(LV.freeDrive){G.hitCd=.4;G.shake=Math.min(10,imp/15);crashSnd(Math.min(.5,imp/300));if(G.drift>0){pop('BAM! Combo izgubljen',car.x,car.y-30,'#ff6b4a');G.drift=0;G.dTime=0}return}
   G.lives--;G.hitCd=1.2;G.shake=Math.min(12,imp/15);
   const f=Math.sign(car.vf||1);
   for(let k=0;k<14;k++)G.parts.push({x:car.x+Math.cos(car.a)*26*f,y:car.y+Math.sin(car.a)*26*f,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,life:.4,max:.4,spark:1});
@@ -323,17 +353,54 @@ function update(dt){
   if(G.intr){const I=G.intr;I.x+=I.vx*dt;I.y+=I.vy*dt;I.a+=I.av*dt;const k=Math.exp(-2.6*dt);I.vx*=k;I.vy*=k;I.av*=Math.exp(-3.5*dt);
     for(const st of G.statics){const h=sat(I,st);if(h){I.x+=h.nx*h.d;I.y+=h.ny*h.d;const vn=I.vx*h.nx+I.vy*h.ny;if(vn<0){I.vx-=1.2*vn*h.nx;I.vy-=1.2*vn*h.ny;I.av*=.7}}}
     G.hitCd2-=dt;if(I.alarm>0){I.alarm-=dt;I.beep-=dt;if(I.beep<=0){I.beep=.45;if(state==='play')tone(920,.16,'square',.05)}}}
+  if(G.fallen)for(const b of G.fallen){b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.av*dt;const k=Math.exp(-3*dt);b.vx*=k;b.vy*=k;b.av*=k}
+  if(G.studs)studsTick(dt);
+  if(LV.balls)ballTick(dt);
+  if(LV.fog&&state==='play'){G.beepT-=dt;if(G.beepT<=0){G.beepT=1.6;fogHorn()}}
   stepCar(dt);collisions();
   if(state!=='play')return;
   if(LV.tow){towUpdate(dt);return}
+  if(LV.freeDrive){driftTick(dt);return}
+  if(LV.limit&&G.time>=LV.limit){fail('Prepozno! Predavanje se je začelo brez tebe, izpit je padel.');return}
   if(G.intr&&!G.intr.out){const I=G.intr,T=G.T;if(!(I.x>T.x&&I.x<T.x+T.w&&I.y>T.y&&I.y<T.y+T.h)){I.out=true;pop('PLAC JE PROST!',T.x+T.w/2,T.y-14,'#7CFFB2');tone(660,.12,'square',.1);tone(990,.18,'square',.1,.12);setGoal('Plac je prost! Zdaj parkiraj počez čez TVOJ PLAC.')}}
   const T=G.T,cs=corners(carOBB()),spd=Math.hypot(car.vx,car.vy);
   const inR=R=>cs.every(p=>p[0]>=R.x-2&&p[0]<=R.x+R.w+2&&p[1]>=R.y-2&&p[1]<=R.y+R.h+2);
   const a=((car.a%Math.PI)+Math.PI)%Math.PI,devX=Math.min(a,Math.PI-a),devY=Math.abs(a-Math.PI/2);
   const side=T.ax==='x'?devY:devX,normal=T.ax==='x'?devX:devY;
-  if(inR(T)&&side<.3&&spd<17&&(!G.intr||G.intr.out)){G.hold+=dt;if(G.hold>=.8)win()}else G.hold=Math.max(0,G.hold-dt*2);
+  if(inR(T)&&side<.3&&spd<17&&(!G.intr||G.intr.out)&&(!LV.balls||G.caught>=LV.balls)){G.hold+=dt;if(G.hold>=.8)win()}else G.hold=Math.max(0,G.hold-dt*2);
   if(spd<12&&normal<.3&&G.tcCd<=0&&T.spots.some(inR)){pop('PREVEČ PRAVILNO! Počez, prosim.',car.x,car.y-40,'#ffd23f');G.tcCd=3}
 }
+function studsTick(dt){const o=carOBB();
+  for(const st of G.studs){st.ph+=dt;if(st.down>0){st.down-=dt;continue}
+    const dx=st.tx-st.x,dy=st.ty-st.y,d=Math.hypot(dx,dy);
+    if(d<4){const g=st.rg;st.tx=m(g[0]+Math.random()*(g[2]-g[0]));st.ty=m(g[1]+Math.random()*(g[3]-g[1]))}
+    else{const sw=Math.sin(st.ph*2.2)*.8;st.x+=(dx/d+(-dy/d)*sw)*st.sp*dt;st.y+=(dy/d+(dx/d)*sw)*st.sp*dt}
+    if(Math.hypot(st.x-car.x,st.y-car.y)<m(3.2)&&Math.hypot(car.vx,car.vy)<25){st.tx=st.x+(st.x-car.x)*3;st.ty=st.y+(st.y-car.y)*3;const g=st.rg;st.tx=Math.max(m(g[0]),Math.min(m(g[2]),st.tx));st.ty=Math.max(m(g[1]),Math.min(m(g[3]),st.ty))}
+    if(state==='play'&&Math.hypot(car.vx,car.vy)>=25&&circHit(st.x,st.y,m(.4),o)){st.down=3;
+      if(G.hitCd<=0){G.lives--;G.hitCd=1.2;G.shake=6;pop('AU! -1 ♥',st.x,st.y-24,'#ff6b4a');tone(300,.2,'sawtooth',.12);if(G.lives<=0)fail('Preveč povoženih žurerjev. Varnostnik ŠD4 te je vrgel ven.')}}}
+  const D=G.domen;D.flash-=dt;if(D.flash<=0)D.flash=1.4+Math.random();
+  if(state==='play'&&circHit(D.x,D.y,m(.45),o))fail('Zadel si Domna. Posnetek je že na story-ju.')}
+function ballTick(dt){
+  if(!G.ball){G.ballT-=dt;if(G.ballT<=0&&state==='play'){const sx=m(35),sy=m(8);let tx=car.x+(Math.random()-.5)*m(9)+car.vx*1.2,ty=car.y+(Math.random()-.5)*m(9)+car.vy*1.2;
+      tx=Math.max(m(11),Math.min(m(52),tx));ty=Math.max(m(5),Math.min(m(73),ty));const T=2+Math.hypot(tx-sx,ty-sy)/m(30);
+      G.ball={x:sx,y:sy,z:m(2),vx:(tx-sx)/T,vy:(ty-sy)/T,vz:400*T/2,b:0,life:7,tx,ty};tone(520,.08,'square',.08);pop('ŽOGA!',sx,sy-20,'#fff')}return}
+  const b=G.ball;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vz-=400*dt;b.z+=b.vz*dt;
+  if(b.z<0){b.z=0;if(b.b<3){b.vz=-b.vz*.45;b.vx*=.7;b.vy*=.7;b.b++;tone(160,.05,'sine',.12)}else{b.vz=0}}
+  if(b.b>0){b.life-=dt;const k=Math.exp(-1.2*dt);if(b.z===0){b.vx*=k;b.vy*=k}}
+  b.x=Math.max(m(1),Math.min(WW-m(1),b.x));b.y=Math.max(m(1),Math.min(WH-m(1),b.y));
+  if(state==='play'&&b.z<m(1.7)&&circHit(b.x,b.y,m(.35),carOBB())){G.caught++;G.ball=null;G.ballT=2.2;
+    pop(`UJETA! ${G.caught}/${LV.balls}`,car.x,car.y-36,'#7CFFB2');tone(880,.1,'square',.1);tone(1320,.12,'square',.1,.08);if(b.z>m(.6))G.shake=4;
+    if(G.caught>=LV.balls)setGoal('Vse žoge so ujete! Zdaj parkiraj počez.');else setGoal(`Ujemi še ${LV.balls-G.caught} žog(e), nato parkiraj.`);return}
+  if(b.life<=0){G.ball=null;G.ballT=1}}
+function fogHorn(){if(!AC||muted)return;const T=G.T,dx=T.x+T.w/2-car.x,dy=T.y+T.h/2-car.y,d=Math.hypot(dx,dy),v=Math.max(.04,.5/(1+d/120));
+  const pan=AC.createStereoPanner?AC.createStereoPanner():null,gn=AC.createGain(),t0=AC.currentTime;if(pan){pan.pan.value=Math.max(-1,Math.min(1,dx/250));gn.connect(pan);pan.connect(master)}else gn.connect(master);
+  gn.gain.value=v;for(const[f,w]of[[392,0],[494,0],[392,.22],[494,.22]]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;const e=AC.createGain();e.gain.setValueAtTime(.0001,t0+w);e.gain.exponentialRampToValueAtTime(.12,t0+w+.01);e.gain.exponentialRampToValueAtTime(.0001,t0+w+.16);o.connect(e);e.connect(gn);o.start(t0+w);o.stop(t0+w+.2)}
+  G.ring=0}
+function driftTick(dt){const spd=Math.hypot(car.vx,car.vy),sl=Math.abs(car.vr);
+  if(sl>40&&spd>70){G.dTime+=dt;G.drift+=(sl*.6+spd*.25)*dt*10;G.dT=.6}
+  else if(G.drift>0){G.dT-=dt;if(G.dT<=0){const mul=Math.min(5,1+G.dTime/1.5),p=Math.round(G.drift*mul);G.pts+=p;pop(`+${p} DRIFT${mul>=2?' ×'+mul.toFixed(1):''}`,car.x,car.y-36,'#7CFFB2');
+    if(p>500)tone(990,.1,'square',.08);G.drift=0;G.dTime=0;if(G.pts>G.bestDrift){G.bestDrift=G.pts;LS.set('drift',G.pts)}}}
+  setGoal(`Točke: ${G.pts}${G.drift>0?'  ·  drift +'+Math.round(G.drift*Math.min(5,1+G.dTime/1.5)):''}  ·  Rekord: ${G.bestDrift}  ·  Esc za konec`)}
 function towUpdate(dt){
   const c=Math.cos(car.a),s=Math.sin(car.a),spd=Math.hypot(car.vx,car.vy);
   if(car.loaded&&!G.fell&&car.y>m(48)){G.fell=true;car.loaded=false;const d=car.hw+m(2.45);
@@ -433,6 +500,16 @@ function drawTruck(g,x,y,a,loaded,t){const L=m(7.2),Wd=m(2.3);g.save();g.transla
   if(loaded)drawWreck(g,-L*.14,0,0);else{g.save();g.fillStyle='rgba(255,255,255,.85)';g.font='900 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MIKLAVČIČ AV',-L*.13,0);g.restore()}
   g.restore();
   if(on){g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,y,0,x,y,40);q.addColorStop(0,'rgba(255,180,0,.25)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,40,0,7);g.fill();g.restore()}}
+function drawBox(g,x,y,a,s,onRoof){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=onRoof?'rgba(0,0,0,.25)':'rgba(0,0,0,.3)';g.fillRect(-s/2+1.5,-s/2+2,s,s);
+  g.fillStyle='#b98a52';g.fillRect(-s/2,-s/2,s,s);g.fillStyle='#d9b47a';g.fillRect(-s/2,-1,s,2);g.strokeStyle='rgba(80,50,20,.6)';g.lineWidth=.6;g.strokeRect(-s/2,-s/2,s,s);g.restore()}
+function drawPerson(g,x,y,a,col,down,t){g.save();g.translate(x,y);g.rotate(a);if(down){g.scale(1,1);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-10,-4,22,9);g.fillStyle=col;rr(g,-8,-4,14,8,3);g.fill();g.fillStyle='#e8c39e';g.beginPath();g.arc(9,0,3.6,0,7);g.fill();g.restore();return}
+  const sw=Math.sin(t*9)*2.5;g.fillStyle='#22262e';g.fillRect(-2+sw,-5,4,3);g.fillRect(-2-sw,2,4,3);
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(2,2,6,8,0,0,7);g.fill();g.fillStyle=col;g.beginPath();g.ellipse(0,0,5,7.5,0,0,7);g.fill();
+  g.fillStyle='#5b3a1e';g.beginPath();g.arc(0,0,3.6,0,7);g.fill();g.restore()}
+function drawStud(g,st,t){const a=Math.atan2(st.ty-st.y,st.tx-st.x)+Math.sin(st.ph*2.2)*.5+Math.PI/2;drawPerson(g,st.x,st.y,a,st.col,st.down>0,t+st.ph);
+  if(st.down>0)wtext(g,'zzz',st.x,st.y-16,9,0,'#fff');else if(Math.sin(st.ph)>.85)wtext(g,'hik',st.x,st.y-16,9,0,'#ffd23f');
+  if(st.down<=0){g.fillStyle='#2e7d32';g.fillRect(st.x+4,st.y-2,2,6)}}
+function drawDomen(g,D,t){drawPerson(g,D.x,D.y,0,'#111',false,0);g.fillStyle='#ddd';g.fillRect(D.x+5,D.y-3,3,5);wtext(g,'DOMEN · snema',D.x,D.y-18,10,0,'#fff')}
 function drawBus(g,t){g.save();g.translate(t.x,t.y);if(t.dir<0)g.rotate(Math.PI);
   const L=t.hw*2,Wd=t.hh*2;g.fillStyle='rgba(0,0,0,.3)';rr(g,-L/2+3,-Wd/2+4,L,Wd,6);g.fill();
   g.fillStyle=t.col;rr(g,-L/2,-Wd/2,L,Wd,6);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-L/2+10,-Wd/2+4,L-26,Wd-8);
@@ -516,7 +593,7 @@ function render(t){
   g.setTransform(SC,0,0,SC,0,0);g.fillStyle='#1d3a17';g.fillRect(0,0,VW,VH);
   g.setTransform(SC,0,0,SC,(sx-camX)*SC,(sy-camY)*SC);
   g.drawImage(bg,0,0,WW,WH);g.drawImage(skid,0,0,WW,WH);
-  const T=G.T,pul=.55+.45*Math.sin(t*4);
+  const T=LV.freeDrive?{x:-999,y:-999,w:0,h:0,ax:'exit',spots:[]}:G.T,pul=.55+.45*Math.sin(t*4);
   g.fillStyle=`rgba(255,210,63,${.12+.12*pul})`;g.fillRect(T.x,T.y,T.w,T.h);
   for(const bs of G.traffic)bs.bus?drawBus(g,bs):drawCar(g,bs.x,bs.y,bs.dir<0?Math.PI:0,bs.hw*2,bs.hh*2,bs.col,{brake:Math.abs(bs.v)<bs.sp*.5});
   if(G.npc){const n=G.npc;drawCar(g,n.x,n.y,n.a,m(4.3),m(1.8),'#e8e8e8',{brake:n.pause>0,rev:n.dir<0&&n.pause<=0,snow:LV.snow})}
@@ -527,7 +604,14 @@ function render(t){
     if(!I.out)wtext(g,'TUJEC',I.x,I.y-26,11,0,'#ff6b4a')}
   if(G.bmw){const B=G.bmw;drawCar(g,B.x,B.y,B.a,m(4.5),m(1.76),'#1f3b73',{bmw:1});wtext(g,'E46',B.x,B.y-28,11,0,'#fff')}
   if(G.hitCd>0&&state==='play')g.globalAlpha=.4+.5*Math.abs(Math.sin(t*16));
-  if(LV.tow)drawTruck(g,car.x,car.y,car.a,car.loaded,t);else drawIbiza(g,car.x,car.y,car.a,m(4.1),m(1.7),{player:1,steer:car.steer,brake:car.brake,rev:car.rev});g.globalAlpha=1;
+  if(G.fallen)for(const b of G.fallen)drawBox(g,b.x,b.y,b.a,b.s);
+  if(G.studs){for(const st of G.studs)drawStud(g,st,t);drawDomen(g,G.domen,t)}
+  if(car.kind==='truck')drawTruck(g,car.x,car.y,car.a,!!car.loaded,t);else if(car.kind==='ibiza')drawIbiza(g,car.x,car.y,car.a,car.hw*2,car.hh*2,{player:1,steer:car.steer,brake:car.brake,rev:car.rev});
+  else drawCar(g,car.x,car.y,car.a,car.hw*2,car.hh*2,car.col,{player:1,wheels:1,steer:car.steer,brake:car.brake,rev:car.rev,bmw:car.kind==='bmw'});g.globalAlpha=1;
+  if(LV.boxes&&G.boxes>0){g.save();g.translate(car.x,car.y);g.rotate(car.a);for(let k=0;k<G.boxes;k++){const cx=-12+(k>>1)*9-4,cy=(k&1?4.5:-4.5);drawBox(g,cx,cy,(k*.37)%.3-.15,8.5,true)}g.restore()}
+  if(G.ball){const b=G.ball,sh=Math.max(.15,1-b.z/m(12));g.fillStyle=`rgba(0,0,0,${.35*sh})`;g.beginPath();g.ellipse(b.x,b.y,6+b.z*.01,4+b.z*.007,0,0,7);g.fill();
+    const by=b.y-b.z*.6,r=6+b.z*.012;g.fillStyle='#fdfdfd';g.beginPath();g.arc(b.x,by,r,0,7);g.fill();g.strokeStyle='#2a5bd7';g.lineWidth=1.6;g.beginPath();g.arc(b.x,by,r*.65,.3+t*4,2+t*4);g.stroke();
+    g.strokeStyle='#f1c40f';g.beginPath();g.arc(b.x,by,r*.65,2.4+t*4,4.1+t*4);g.stroke();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.8;g.beginPath();g.arc(b.x,by,r,0,7);g.stroke()}
   for(const p of G.parts){const k=p.life/p.max;if(p.spark){g.strokeStyle=`rgba(255,${150+Math.random()*100|0},40,${k})`;g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);g.stroke()}
     else{g.fillStyle=`rgba(210,210,215,${.4*k})`;g.beginPath();g.arc(p.x,p.y,p.r+(1-k)*12,0,7);g.fill()}}
   g.drawImage(top,0,0,WW,WH);
@@ -553,6 +637,13 @@ function render(t){
     g.globalCompositeOperation='source-over';
     g.fillStyle='rgba(255,214,120,.8)';for(let k=0;k<8;k++)for(let j=0;j<3;j++)if((k*7+j*3)%5<3)g.fillRect(m(29)+j*48,m(18)+k*66,10,6);
   }
+  if(LV.party){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=m(28),y=m(20+k*8),h=(t*90+k*70)%360,q=g.createRadialGradient(x,y,0,x,y,70);q.addColorStop(0,`hsla(${h},90%,60%,${.25+.2*Math.sin(t*6+k)})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,70,0,7);g.fill()}
+    const D=G.domen;if(D.flash<.15){const q=g.createRadialGradient(D.x,D.y,0,D.x,D.y,90);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(D.x,D.y,90,0,7);g.fill()}g.restore()}
+  if(LV.fog){dk.globalCompositeOperation='source-over';dk.setTransform(1,0,0,1,0,0);dk.clearRect(0,0,VW,VH);dk.fillStyle='rgba(206,210,216,.99)';dk.fillRect(0,0,VW,VH);
+    dk.setTransform(1,0,0,1,-camX,-camY);dk.globalCompositeOperation='destination-out';const q=dk.createRadialGradient(car.x,car.y,20,car.x,car.y,150);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.6,'rgba(0,0,0,.75)');q.addColorStop(1,'rgba(0,0,0,0)');
+    dk.fillStyle=q;dk.beginPath();dk.arc(car.x,car.y,150,0,7);dk.fill();dk.globalCompositeOperation='source-over';dk.setTransform(1,0,0,1,0,0);
+    g.save();g.setTransform(SC,0,0,SC,sx*SC,sy*SC);g.drawImage(dark,0,0,VW,VH);g.restore();
+    const T=G.T,cx=T.x+T.w/2,cy=T.y+T.h/2,dd=Math.hypot(cx-car.x,cy-car.y);if(dd<m(24)){const k=(t%1.6)/1.6;g.strokeStyle=`rgba(255,210,63,${.35*(1-k)*(1-dd/m(24))})`;g.lineWidth=3;g.beginPath();g.arc(cx,cy,20+k*140,0,7);g.stroke()}}
   if(LV.snow){g.save();g.setTransform(SC,0,0,SC,0,0);g.fillStyle='rgba(255,255,255,.85)';for(const f of G.snow){g.beginPath();g.arc(f.x,f.y%VH,f.r,0,7);g.fill()}g.restore()}
   g.textAlign='center';g.textBaseline='alphabetic';g.font='900 18px system-ui,sans-serif';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.75)';
   for(const p of G.pops){g.globalAlpha=Math.max(0,1-p.t/1.4);g.strokeText(p.text,p.x,p.y-p.t*25);g.fillStyle=p.col;g.fillText(p.text,p.x,p.y-p.t*25)}g.globalAlpha=1;
@@ -563,10 +654,10 @@ function render(t){
     ctx.drawImage(buf,-dw/2,-dh/2,dw,dh);ctx.globalAlpha=.33*f;ctx.drawImage(buf,-dw/2+10*Math.sin(t*.7)*s,-dh/2+6*Math.cos(t*.5)*s,dw,dh);ctx.restore()}
   else ctx.drawImage(buf,(cvs.width-dw)/2,(cvs.height-dh)/2,dw,dh);
   // mini zemljevid
-  if(state==='play'&&(VH<WH||VW<WW)){const mw=Math.min(96,Math.max(64,innerWidth*.16))*DPR,mh=mw*WH/WW,mx=cvs.width-mw-10*DPR,my=(innerWidth<600?92:60)*DPR,k=mw/WW;
+  if(state==='play'&&!LV.fog&&(VH<WH||VW<WW)){const mw=Math.min(96,Math.max(64,innerWidth*.16))*DPR,mh=mw*WH/WW,mx=cvs.width-mw-10*DPR,my=(innerWidth<600?92:60)*DPR,k=mw/WW;
     ctx.globalAlpha=.9;ctx.drawImage(bg,mx,my,mw,mh);ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=DPR;ctx.strokeRect(mx,my,mw,mh);
     ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeRect(mx+Math.max(0,camX)*k,my+Math.max(0,camY)*k,Math.min(VW,WW)*k,Math.min(VH,WH)*k);
-    ctx.fillStyle='#ffd23f';ctx.fillRect(mx+T.x*k,my+T.y*k,Math.max(3*DPR,T.w*k),Math.max(3*DPR,T.h*k));
+    if(!LV.freeDrive)ctx.fillStyle='#ffd23f',ctx.fillRect(mx+T.x*k,my+T.y*k,Math.max(3*DPR,T.w*k),Math.max(3*DPR,T.h*k));
     ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(mx+car.x*k,my+car.y*k,3*DPR,0,7);ctx.fill()}
 }
 function fx(dt){
@@ -666,13 +757,14 @@ function showMenu(){
   state='menu';for(const k in keys)keys[k]=0;hornOff();
   panelOn(`<h1>ŠD3 PARKING SIMULATOR <span class="v">2.0</span></h1><p class="sub">Parkirišče ob Cesti v Mestni log. Parkiraj počez čez dva placa. Edini pravi način.</p>
   <div class="levels">${LEVELS.map((L,i)=>{const u=i<=progress,bb=bests[i];return `<button class="lvl ${u?'':'locked'}" data-i="${i}" ${u?'':'disabled'}><span class="n">${i+1}</span><span>${esc(L.name)}</span><span class="stars">${bb?stars(bb.stars):''}</span><span class="b">${bb?bb.time.toFixed(1)+' s':(u?'—':'zaklenjeno')}</span></button>`}).join('')}</div>
+  <div class="row"><button class="pri" id="bFree">Prosta vožnja</button><button id="bGar">Garaža · ${esc(carDef().name)}</button><span class="small mus">★ ${totalStars()}</span></div>
   <div class="row"><button id="bBoard">Kralj parkirišča</button><button id="bSnd">${muted?'Zvok: izklopljen':'Zvok: vklopljen'}</button><button id="bMus">${music.on?'Glasba: vklopljena':'Glasba: izklopljena'}</button>${document.fullscreenEnabled?'<button id="bFs">Celozaslonsko</button>':''}</div>
   <div class="row"><label class="filebtn">Naloži svojo pesem (MP3)<input type="file" accept="audio/*" id="fMus" hidden></label>${music.el?`<span class="small mus">V ozadju: ${esc(music.name)}</span><button id="bMusX">Nazaj na igrino glasbo</button>`:''}</div>
   <p class="small">Cigle (zidanci): ${bricks(nCigle())} ${nCigle()}/4 · dobiš jih za nivoje 1–4 brez trka, pomagajo Po Capten baru</p>
   <div class="row"><button id="bTitle">← Naslovna stran</button></div>
   <p class="help">Puščice ali WASD: vožnja · Presledek: ročna · H: hupa · O: odpri okna · R: ponovi · M: zvok · Esc: meni</p>`);
   panel.querySelectorAll('.lvl').forEach(el=>el.onclick=()=>{if(!el.disabled){initAudio();startLevel(+el.dataset.i)}});
-  bind('bTitle',showTitle);bind('bBoard',showBoard);bind('bSnd',()=>{setMute(!muted);showMenu()});
+  bind('bTitle',showTitle);bind('bBoard',showBoard);bind('bFree',()=>startLevel(-1));bind('bGar',showGarage);bind('bSnd',()=>{setMute(!muted);showMenu()});
   bind('bMus',()=>{music.on=!music.on;LS.set('music',music.on);musicApply();showMenu()});
   bind('bFs',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}});
   bind('bMusX',()=>{if(music.el){music.el.pause();URL.revokeObjectURL(music.el.src);music.el=null;music.name=''}showMenu()});
@@ -680,22 +772,26 @@ function showMenu(){
     if(music.el){music.el.pause();URL.revokeObjectURL(music.el.src)}const a=new Audio(URL.createObjectURL(f));a.loop=true;a.volume=.8;try{AC.createMediaElementSource(a).connect(musG)}catch(e){}music.el=a;music.name=f.name.replace(/\.[^.]+$/,'');music.on=true;LS.set('music',true);musicApply();showMenu()};
 }
 function startLevel(i){loadLevel(i);state='intro';
-  panelOn(`<div class="small">Nivo ${i+1} / ${LEVELS.length}</div><h2>${esc(LV.name)}</h2><p>${esc(LV.desc)}</p>
+  if(i<0){panelOn(`<div class="small">Prosta vožnja</div><h2>${esc(LV.name)}</h2><p>${esc(LV.desc)}</p><p class="small">Avto: <b>${esc(car.name)}</b> (zamenjaš ga v Garaži). Rekord: ${LS.get('drift',0)} točk.</p>
+    <div class="row"><button class="pri" id="bGo">Gremo! (Enter)</button><button id="bMenu">Meni</button></div>`);bind('bGo',go);bind('bMenu',showMenu);return}
+  panelOn(`<div class="small">Nivo ${i+1} / ${LEVELS.length} · avto: ${esc(car.name)}</div><h2>${esc(LV.name)}</h2><p>${esc(LV.desc)}</p>
   ${LV.note?`<p class="note">${esc(LV.note)}</p>`:''}
+  ${LV.goal?`<p class="note">${esc(LV.goal)}</p>`:''}
   <p class="small">${LV.tow?'Cilj: z vleko odpelji Ibizo na cesto do IZHODA (desno spodaj). Vleka je dolga, zato zavijaj na široko.':'Cilj: Ibizo postavi počez čez oba označena placa in ustavi.'} Imaš 3 življenja, vsak trk ti vzame enega. Tri zvezdice: pod ${LV.t[0]} s brez izgubljenega življenja.</p>
   ${i<=3?`<p class="note">${cigle[i]?'Ciglo s tega nivoja že imaš.':'Končaj brez trka in dobiš ciglo (zidanec). Cigle pomagajo na nivoju Po Capten baru.'}</p>`:''}
   ${LV.drunk?`<p class="note">Cigle: ${bricks(nCigle())} ${nCigle()}/4. Treznost +${15*nCigle()} %, Ibiza ${5*nCigle()} % hitrejša.${nCigle()?'':' Cigle dobiš, če nivoje 1–4 končaš brez trka.'}</p>`:''}
   <div class="row"><button class="pri" id="bGo">Gremo! (Enter)</button><button id="bMenu">Meni</button></div>`);
   bind('bGo',go);bind('bMenu',showMenu);
 }
-function go(){setGoal(LV.tow?'Odpelji Ibizo na cesto, desno do IZHODA.':LV.intruder?'Tujec ti je zasedel plac! Zbij ga ven, nato parkiraj počez.':'Parkiraj počez čez TVOJ PLAC.');state='play';ov.classList.add('hidden');hud.classList.remove('hidden');if(isTouch)touchEl.classList.remove('hidden');document.getElementById('hLevel').textContent=`${LI+1}. ${LV.name}`}
+function go(){setGoal(LV.goal||(LV.tow?'Odpelji Ibizo na cesto, desno do IZHODA.':LV.intruder?'Tujec ti je zasedel plac! Zbij ga ven, nato parkiraj počez.':LV.freeDrive?'Drifti in zbiraj točke · Esc za konec':'Parkiraj počez čez TVOJ PLAC.'));
+  document.getElementById('lTime').textContent=LV.freeDrive?'TOČKE':LV.limit?'ŠE':'ČAS';document.getElementById('livesBox').style.display=LV.freeDrive?'none':'';hTime.style.color='';state='play';ov.classList.add('hidden');hud.classList.remove('hidden');if(isTouch)touchEl.classList.remove('hidden');document.getElementById('hLevel').textContent=`${LI+1}. ${LV.name}`}
 function restart(){loadLevel(LI);go()}
 function fail(msg){if(state!=='play')return;state='fail';for(const k in keys)keys[k]=0;hornOff();crashSnd(.4);
   setTimeout(()=>{if(state!=='fail')return;panelOn(`<h2>Konec</h2><p>${esc(msg)}</p><div class="row"><button class="pri" id="bR">Ponovi (R)</button><button id="bMenu">Meni</button></div>`);bind('bR',restart);bind('bMenu',showMenu)},600)}
 let lastWin=null;
 function win(){
   state='win';for(const k in keys)keys[k]=0;hornOff();
-  const t=G.time,st=t<=LV.t[0]&&G.lives===3?3:t<=LV.t[1]?2:1;
+  const t=G.time,st=t<=LV.t[0]&&G.lives===3&&(!LV.boxes||G.boxes===LV.boxes)?3:t<=LV.t[1]?2:1;
   [523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.12,i*.11));
   const prev=bests[LI],rec=!prev||t<prev.time;
   if(rec||st>(prev?prev.stars:0))bests[LI]={time:rec?t:prev.time,stars:Math.max(st,prev?prev.stars:0)};LS.set('best',bests);
@@ -714,6 +810,11 @@ function win(){
 function saveName(){const el=document.getElementById('nm');if(!el||!lastWin||lastWin.saved)return;const n=el.value.trim().slice(0,16);if(!n){el.focus();return}
   lastName=n;LS.set('name',n);const arr=boards[lastWin.lvl]||[];arr.push({name:n,time:lastWin.time,stars:lastWin.stars});arr.sort((a,c)=>a.time-c.time);boards[lastWin.lvl]=arr.slice(0,5);LS.set('board',boards);
   lastWin.saved=true;const bs=document.getElementById('bSave');if(bs){bs.textContent='Zapisano ✓';bs.disabled=true}el.blur()}
+function showGarage(){const ts=totalStars();
+  panelOn(`<h2>Garaža</h2><p class="small">Avte odklepaš z zvezdicami iz nivojev. Imaš ★ ${ts}.</p><div class="levels">${CARS.map(c=>{const u=ts>=c.need,sel=carDef().id===c.id;
+    return `<button class="lvl ${u?'':'locked'}" data-c="${c.id}" ${u?'':'disabled'}><span class="n">${sel?'✓':''}</span><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.sub)}</span></span><span class="small">${Math.round(c.max/M*3.6*.8)} km/h</span><span class="b">${u?(sel?'izbran':'izberi'):'★ '+c.need}</span></button>`}).join('')}</div>
+  <div class="row"><button class="pri" id="bMenu">Nazaj</button></div>`);
+  panel.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{if(el.disabled)return;carSel=el.dataset.c;LS.set('car',carSel);showGarage()});bind('bMenu',showMenu)}
 function showBoard(){
   panelOn(`<h2>Kralj parkirišča</h2><p class="small">Najboljši časi na tej napravi.</p>
   ${LEVELS.map((L,i)=>{const a=boards[i]||[];return `<h3>${i+1}. ${esc(L.name)}</h3>${a.length?`<table>${a.map((e,j)=>`<tr><td>${j===0?'👑 ':''}${esc(e.name)}</td><td class="stars">${stars(e.stars)}</td><td class="r">${e.time.toFixed(1)} s</td></tr>`).join('')}</table>`:'<p class="small">Še nihče.</p>'}`}).join('')}
@@ -727,7 +828,7 @@ function frame(now){
   if(state==='play'){acc+=dt;while(acc>=STEP&&state==='play'){update(STEP);acc-=STEP}}else acc=0;
   if(!wheel.active)wheel.rot*=Math.pow(.00001,dt);if(isTouch)thumbEl.style.transform=`translateX(${(wheel.rot/2.4*sHalf()).toFixed(1)}px)`;
   fx(dt);render(now/1000);audioTick();
-  if(state==='play'){hTime.textContent=G.time.toFixed(1);if(hLives.dataset.n!=G.lives){hLives.dataset.n=G.lives;hLives.innerHTML='♥'.repeat(Math.max(0,G.lives))+'<span class="lost">'+'♥'.repeat(3-Math.max(0,G.lives))+'</span>'}hSpd.textContent=Math.round(Math.abs(car.vf)/M*3.6);
+  if(state==='play'){if(LV.freeDrive){hTime.textContent=G.pts}else if(LV.limit){const rem=Math.max(0,LV.limit-G.time);hTime.textContent=rem.toFixed(1);hTime.style.color=rem<10?'#ff5b5b':''}else hTime.textContent=G.time.toFixed(1);if(hLives.dataset.n!=G.lives){hLives.dataset.n=G.lives;hLives.innerHTML='♥'.repeat(Math.max(0,G.lives))+'<span class="lost">'+'♥'.repeat(3-Math.max(0,G.lives))+'</span>'}hSpd.textContent=Math.round(Math.abs(car.vf)/M*3.6);
     hold.style.opacity=G.hold>0?1:0;holdBar.style.width=Math.min(100,G.hold/G.holdMax*100)+'%'}
   requestAnimationFrame(frame);
 }
